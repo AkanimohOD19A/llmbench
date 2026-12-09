@@ -1,0 +1,25 @@
+name: smoke
+on: [push, pull_request]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      # ~40 s end-to-end run against the fake engine: exercises client, metrics, CSV and report.
+      - run: llmbench run bench.smoke.yaml --out results-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: results-smoke/
+
+  # Real-model smoke (add once the matrix works locally): download llama.cpp's llama-server and
+  # the 0.5B Q4_K_M GGUF (cache both with actions/cache), start the server, point a small yaml at it,
+  # and run `llmbench run` for ~2 minutes.

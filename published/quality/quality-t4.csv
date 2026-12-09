@@ -1,0 +1,4 @@
+target,perplexity,accuracy,n
+vllm-fp16,,0.96,50
+vllm-gptq-int8,,0.96,50
+vllm-awq-int4,,0.9,50

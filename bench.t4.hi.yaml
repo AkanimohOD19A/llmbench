@@ -1,0 +1,22 @@
+# T4 high-load run: where does the GPU finally slow down? 64 is repeated as an anchor against the first run.
+# Run with:  python t4_run.py --config bench.t4.hi.yaml --tag hi --seqs 256 --no-quiz
+title: "Qwen2.5-1.5B-Instruct on a T4: high load (vLLM)"
+
+slo:
+  ttft_s: 2.0
+  tpot_s: 0.2
+  attainment: 0.95
+
+workload:
+  duration_s: 40
+  repeats: 2
+  seed: 0
+  max_tokens: [16, 48, 96]
+  warmup_requests: 4
+
+concurrency: [64, 128, 256]
+
+targets:
+  - {name: vllm-fp16-hi,      engine: vLLM, quant: FP16,      base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}
+  - {name: vllm-gptq-int8-hi, engine: vLLM, quant: GPTQ-Int8, base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}
+  - {name: vllm-awq-int4-hi,  engine: vLLM, quant: AWQ-Int4,  base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}

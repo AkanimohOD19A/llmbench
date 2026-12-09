@@ -1,0 +1,42 @@
+# CPU runs: ONE llama-server at a time, always on port 8081. For each quant:
+#   1. stop the server (Ctrl+C), start it with that quant's .gguf (commands in README)
+#   2. llmbench run bench.cpu.yaml --target llamacpp-q4_k_m --out results-q4
+# Finally combine everything into one report:
+#   llmbench merge results-q4 results-q5 results-q8 --config bench.cpu.yaml --out results-all
+title: "Qwen2.5-1.5B-Instruct on CPU: llama.cpp quantizations"
+
+slo:
+  ttft_s: 2.0        # first word within 2 s
+  tpot_s: 0.2        # at least ~5 tokens/s once streaming (still readable)
+  attainment: 0.95
+
+workload:
+  duration_s: 60
+  repeats: 3
+  seed: 0
+  max_tokens: [16, 48, 96]   # shorter answers so more requests finish per run
+  warmup_requests: 2
+
+concurrency: [1, 2, 4]
+
+quality_csv: data/quality.csv   # optional; written by `llmbench quality`
+
+targets:
+  - name: llamacpp-q4_k_m
+    engine: llama.cpp
+    quant: Q4_K_M
+    base_url: http://127.0.0.1:8081/v1   # 127.0.0.1, not localhost (avoids IPv6 delay on Windows)
+    model: qwen
+    cost_per_hour: 0.04                  # notional $/h for a comparable cloud CPU - same for every quant
+  - name: llamacpp-q5_k_m
+    engine: llama.cpp
+    quant: Q5_K_M
+    base_url: http://127.0.0.1:8081/v1
+    model: qwen
+    cost_per_hour: 0.04
+  - name: llamacpp-q8_0
+    engine: llama.cpp
+    quant: Q8_0
+    base_url: http://127.0.0.1:8081/v1
+    model: qwen
+    cost_per_hour: 0.04

@@ -1,0 +1,26 @@
+# Overnight CPU run: more rounds and more load levels than the daytime run, so the curves are tighter.
+# Driven by overnight.ps1 (it starts/stops llama-server for each quant). Same SLO as the daytime run.
+title: "Qwen2.5-1.5B-Instruct on CPU: llama.cpp quantizations (overnight run)"
+
+slo:
+  ttft_s: 2.0
+  tpot_s: 0.2
+  attainment: 0.95
+
+workload:
+  duration_s: 60
+  repeats: 5            # 5 interleaved rounds per level (daytime run used 3)
+  seed: 0
+  max_tokens: [16, 48, 96]
+  warmup_requests: 2
+
+concurrency: [1, 2, 3, 4, 6]   # adds 3 and 6 to see where the knee really is (server has 4 slots)
+
+quality_csv: data/quality-night.csv
+
+targets:
+  - {name: llamacpp-q4_k_m, engine: llama.cpp, quant: Q4_K_M, base_url: "http://127.0.0.1:8081/v1", model: qwen, cost_per_hour: 0.04}
+  - {name: llamacpp-q5_k_m, engine: llama.cpp, quant: Q5_K_M, base_url: "http://127.0.0.1:8081/v1", model: qwen, cost_per_hour: 0.04}
+  - {name: llamacpp-q8_0,   engine: llama.cpp, quant: Q8_0,   base_url: "http://127.0.0.1:8081/v1", model: qwen, cost_per_hour: 0.04}
+  # Q4 again at the very end: if it differs from the first Q4 run, the machine drifted overnight.
+  - {name: llamacpp-q4_k_m-rerun, engine: llama.cpp, quant: Q4_K_M, base_url: "http://127.0.0.1:8081/v1", model: qwen, cost_per_hour: 0.04}

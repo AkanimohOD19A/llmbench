@@ -1,0 +1,45 @@
+# Real benchmark matrix. Start the servers first (see README), then:  llmbench run bench.yaml
+title: "Qwen2.5-1.5B-Instruct: engine x quantization"
+
+slo:
+  ttft_s: 1.0        # time to first token
+  tpot_s: 0.1        # time per output token (100 ms ~ 10 tok/s, readable streaming speed)
+  attainment: 0.95   # a config "meets SLO" when >= 95% of requests meet both
+
+workload:
+  duration_s: 60
+  seed: 0
+  max_tokens: [16, 64, 256]   # variable output length on purpose
+  warmup_requests: 2
+
+concurrency: [1, 2, 4, 8, 16]
+
+quality_csv: data/quality.csv   # optional: written by `llmbench quality`
+
+targets:
+  # llama-server -m qwen2.5-1.5b-instruct-q4_k_m.gguf -np 8 -c 8192 --port 8081
+  - name: llamacpp-q4_k_m
+    engine: llama.cpp
+    quant: Q4_K_M
+    base_url: http://localhost:8081/v1
+    model: qwen
+    cost_per_hour: 0.04     # notional $/h of a comparable CPU instance - replace with yours
+  - name: llamacpp-q5_k_m
+    engine: llama.cpp
+    quant: Q5_K_M
+    base_url: http://localhost:8082/v1
+    model: qwen
+    cost_per_hour: 0.04
+  - name: llamacpp-q8_0
+    engine: llama.cpp
+    quant: Q8_0
+    base_url: http://localhost:8083/v1
+    model: qwen
+    cost_per_hour: 0.04
+  # vllm serve Qwen/Qwen2.5-1.5B-Instruct --dtype float16 --max-model-len 4096   (T4 notebook, tunnelled)
+  - name: vllm-fp16-t4
+    engine: vLLM
+    quant: FP16
+    base_url: http://localhost:8000/v1
+    model: Qwen/Qwen2.5-1.5B-Instruct
+    cost_per_hour: 0.35     # notional T4 $/h

@@ -1,0 +1,25 @@
+# T4 GPU run (Colab/Kaggle): vLLM serving the same Qwen2.5-1.5B-Instruct in three precisions.
+# Driven by t4_run.py, which starts/stops `vllm serve` for each target. Same SLO as the CPU overnight run,
+# so the CPU and GPU curves can be read on one chart.
+title: "Qwen2.5-1.5B-Instruct on a T4: vLLM precisions (same SLO as the CPU run)"
+
+slo:
+  ttft_s: 2.0
+  tpot_s: 0.2
+  attainment: 0.95
+
+workload:
+  duration_s: 40
+  repeats: 3
+  seed: 0
+  max_tokens: [16, 48, 96]
+  warmup_requests: 4
+
+concurrency: [1, 4, 8, 16, 32, 64]   # a GPU batches many users, so go far past the CPU's 1-6
+
+quality_csv: data/quality-t4.csv
+
+targets:
+  - {name: vllm-fp16,      engine: vLLM, quant: FP16,      base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}
+  - {name: vllm-gptq-int8, engine: vLLM, quant: GPTQ-Int8, base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}
+  - {name: vllm-awq-int4,  engine: vLLM, quant: AWQ-Int4,  base_url: "http://127.0.0.1:8000/v1", model: qwen, cost_per_hour: 0.35}

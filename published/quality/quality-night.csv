@@ -1,0 +1,4 @@
+target,perplexity,accuracy,n
+llamacpp-q4_k_m,10.1218,0.96,50
+llamacpp-q5_k_m,9.7935,0.96,50
+llamacpp-q8_0,9.6721,0.96,50
