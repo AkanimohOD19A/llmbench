@@ -139,4 +139,4 @@ tests/               pytest suite (metrics, quantizer, scheduler, smoke, quality
 
 ## License
 
-MIT (add a `LICENSE` file).
+MIT. See [LICENSE](LICENSE).
